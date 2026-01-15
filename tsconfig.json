@@ -7,7 +7,7 @@
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "moduleResolution": "nodenext"
-
+    "moduleResolution": "nodenext",
+    "noImplicitAny": true
   }
 }
