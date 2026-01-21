@@ -1,40 +1,41 @@
 import type { Request, Response } from "express";
-
-let products = [
-  { id: 1, name: "Laptop", price: 999.99 },
-  { id: 2, name: "Smartphone", price: 499.99 },
-];
+import { findAll, create, Product } from "../services/product.services";
 
 export const getAllProducts = (_req: Request, res: Response) => {
-  res.status(200).json(products);
+  try {
+    const products = findAll();
+    res.status(200).json(products);
+  } catch (error) {
+    res.status(500).json({ message: "Server error" });
+  }
 };
 
 export const getProductById = (req: Request, res: Response) => {
-  const productId = Number(req.params.id);
+  try {
+    const productId = Number(req.params.id);
+    const product = findAll().find((p) => p.id === productId);
 
-  const product = products.find((p) => p.id === productId);
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
+    }
 
-  if (!product) {
-    return res.status(404).json({ message: "Product not found" });
+    res.status(200).json(product);
+  } catch (error) {
+    res.status(500).json({ message: "Server error" });
   }
-
-  res.status(200).json(product);
 };
 
 export const createProduct = (req: Request, res: Response) => {
-  const { name, price } = req.body;
+  try {
+    const { name, price } = req.body;
 
-  if (!name || typeof price !== "number") {
-    return res.status(400).json({ message: "Invalid product data" });
+    if (!name || typeof price !== "number" || price <= 0) {
+      return res.status(400).json({ message: "Invalid product data" });
+    }
+
+    const newProduct: Product = create(name, price);
+    res.status(201).json(newProduct);
+  } catch (error) {
+    res.status(500).json({ message: "Server error" });
   }
-
-  const newProduct = {
-    id: products.length + 1,
-    name,
-    price,
-  };
-
-  products.push(newProduct);
-
-  res.status(201).json(newProduct);
 };
